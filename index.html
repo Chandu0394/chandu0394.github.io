@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,11 +28,12 @@
         };
     </script>
     <style>
-        /* Native 120Hz Compositor Scrolling */
+        /* Native GPU-Composited Smooth Scrolling, Zoom Resilience & Google Sites Embed Compatibility */
         html {
-            scroll-behavior: auto;
+            scroll-behavior: smooth;
             height: auto;
             min-height: 100%;
+            font-size: 16px;
         }
 
         body {
@@ -40,8 +41,9 @@
             color: #e2e8f0;
             height: auto;
             min-height: 100%;
+            width: 100%;
+            max-width: 100%;
             overflow-x: clip;
-            -webkit-overflow-scrolling: touch;
         }
 
         section[id] {
@@ -56,11 +58,12 @@
             background-size: 44px 44px;
         }
 
-        /* High-Contrast GPU-Composited Surface (Zero Per-Frame Backdrop Re-Blur) */
+        /* Glassmorphic Card Styling */
         .glass-panel {
-            background: linear-gradient(145deg, rgba(16, 23, 43, 0.96), rgba(10, 15, 30, 0.98));
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            contain: layout paint;
+            background: linear-gradient(145deg, rgba(16, 23, 43, 0.86), rgba(10, 15, 30, 0.92));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
         }
 
         .glass-panel-hover {
@@ -69,20 +72,6 @@
         .glass-panel-hover:hover {
             border-color: rgba(56, 189, 248, 0.38);
             box-shadow: 0 12px 32px -12px rgba(14, 165, 233, 0.24);
-        }
-
-        /* GPU-Promoted Sticky Header & Progress Bar */
-        header {
-            background-color: rgba(5, 8, 17, 0.94) !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            transform: translateZ(0);
-            will-change: transform;
-        }
-
-        #scroll-progress-bar {
-            will-change: transform;
-            transform: translateZ(0) scaleX(0);
         }
 
         /* Animated SVG Data Flow Dashes */
@@ -95,14 +84,31 @@
             stroke-dasharray: 6 6;
             animation: dashStream 1s linear infinite;
         }
+        .flow-line-fast {
+            stroke-dasharray: 7 5;
+            animation: dashStream 0.55s linear infinite;
+        }
+        .flow-line-amber {
+            stroke-dasharray: 6 5;
+            animation: dashStream 0.8s linear infinite;
+        }
         .flow-line-dim {
             stroke-dasharray: 4 6;
-            opacity: 0.22;
+            opacity: 0.2;
+        }
+
+        /* Hide scrollbar cleanly on single-line tab bars while preserving touch/wheel scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
         /* Active Architecture Node Pulse */
         .arch-node {
-            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: pointer;
         }
         .arch-node:hover {
@@ -118,11 +124,16 @@
             background: linear-gradient(145deg, rgba(6, 95, 70, 0.28), rgba(15, 23, 42, 0.96)) !important;
             box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28), 0 10px 28px -8px rgba(52, 211, 153, 0.45);
         }
+        .arch-node-active-amber {
+            border-color: rgba(251, 191, 36, 0.9) !important;
+            background: linear-gradient(145deg, rgba(146, 64, 14, 0.3), rgba(15, 23, 42, 0.96)) !important;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.32), 0 10px 28px -8px rgba(245, 158, 11, 0.45);
+        }
         .arch-node-dim {
-            opacity: 0.38;
+            opacity: 0.36;
         }
 
-        /* Lightweight GPU Reveal Transition */
+        /* Lightweight GPU Reveal Transition for Tall Embeds */
         .embed-reveal {
             opacity: 0;
             transform: translate3d(0, 14px, 0);
@@ -156,13 +167,13 @@
     <!-- Passive GPU Scroll-Progress Bar -->
     <div id="scroll-progress-bar" class="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 origin-left scale-x-0 z-[60] pointer-events-none"></div>
 
-    <!-- Non-Blocking GPU-Promoted Background Telemetry Mesh Canvas -->
+    <!-- Non-Blocking Background Telemetry Mesh Canvas (Refresh-Rate & Zoom Adaptive) -->
     <canvas id="bg-mesh-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
 
     <!-- ===================================================================== -->
     <!-- 1. STICKY NAVIGATION HEADER                                           -->
     <!-- ===================================================================== -->
-    <header class="sticky top-0 inset-x-0 z-50 bg-obsidian/95 border-b border-white/[0.08]">
+    <header class="sticky top-0 inset-x-0 z-50 bg-obsidian/85 backdrop-blur-xl border-b border-white/[0.08]">
         <div class="w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4">
             <!-- Clean CD Monogram + Full Name -->
             <a href="#top" class="flex items-center gap-3.5 group focus:outline-none">
@@ -347,8 +358,8 @@
             <!-- ============================================================= -->
             <article class="glass-panel rounded-3xl p-5 sm:p-8 lg:p-10 border border-sky-500/20 space-y-8">
                 <!-- Project 1 Header -->
-                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-6 pb-6 border-b border-white/10">
-                    <div class="space-y-2.5">
+                <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-6 pb-6 border-b border-white/10">
+                    <div class="space-y-2.5 min-w-0">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30">PROJECT 01 &bull; ACCENTURE / GCP CLOUD DATA ENGINEERING</span>
                             <span class="px-3 py-1 rounded-full text-xs font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-400/25">100M+ Records &bull; ~90% Latency Drop</span>
@@ -359,12 +370,12 @@
                         </p>
                     </div>
 
-                    <!-- Project 1 View Tabs (Locked Single Horizontal Line) -->
-                    <div class="flex flex-nowrap items-center gap-1.5 bg-slate-950/80 p-1.5 rounded-2xl border border-white/10 self-start xl:self-center max-w-full overflow-x-auto whitespace-nowrap shrink-0">
-                        <button type="button" onclick="switchP1Tab('flow')" id="p1-tab-flow" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-400 text-slate-950 transition-all shrink-0 whitespace-nowrap">Architecture Flow</button>
-                        <button type="button" onclick="switchP1Tab('subsystems')" id="p1-tab-subsystems" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap">Subsystem Deep-Dive</button>
-                        <button type="button" onclick="switchP1Tab('graphs')" id="p1-tab-graphs" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap">Performance &amp; Cost Graphs</button>
-                        <button type="button" onclick="switchP1Tab('tradeoffs')" id="p1-tab-tradeoffs" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap">Trade-Off Matrix</button>
+                    <!-- Project 1 Single-Line View Tabs -->
+                    <div class="flex flex-nowrap items-center gap-1.5 bg-slate-950/80 p-1.5 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar max-w-full shrink-0 self-start 2xl:self-center">
+                        <button type="button" onclick="switchP1Tab('flow')" id="p1-tab-flow" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 bg-sky-400 text-slate-950 transition-all">Architecture Flow</button>
+                        <button type="button" onclick="switchP1Tab('subsystems')" id="p1-tab-subsystems" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all">Subsystem Deep-Dive</button>
+                        <button type="button" onclick="switchP1Tab('graphs')" id="p1-tab-graphs" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all">Performance &amp; Cost Graphs</button>
+                        <button type="button" onclick="switchP1Tab('tradeoffs')" id="p1-tab-tradeoffs" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all">Trade-Off Matrix</button>
                     </div>
                 </div>
 
@@ -661,8 +672,8 @@
             <!-- ============================================================= -->
             <article class="glass-panel rounded-3xl p-5 sm:p-8 lg:p-10 border border-emerald-500/20 space-y-8">
                 <!-- Project 2 Header -->
-                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-6 pb-6 border-b border-white/10">
-                    <div class="space-y-2.5">
+                <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-6 pb-6 border-b border-white/10">
+                    <div class="space-y-2.5 min-w-0">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">PROJECT 02 &bull; AMAZON CXQ OPERATIONS / PRODUCTION AUTOMATION</span>
                             <span class="px-3 py-1 rounded-full text-xs font-mono text-sky-300 bg-sky-500/10 border border-sky-400/25">600+ Retail Nodes &bull; 20 hrs &rarr; 10 mins (~95% Gain)</span>
@@ -673,12 +684,12 @@
                         </p>
                     </div>
 
-                    <!-- Project 2 View Tabs (Locked Single Horizontal Line) -->
-                    <div class="flex flex-nowrap items-center gap-1.5 bg-slate-950/80 p-1.5 rounded-2xl border border-white/10 self-start xl:self-center max-w-full overflow-x-auto whitespace-nowrap shrink-0">
-                        <button type="button" onclick="switchP2Tab('flow')" id="p2-tab-flow" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-400 text-slate-950 transition-all shrink-0 whitespace-nowrap">Architecture Flow</button>
-                        <button type="button" onclick="switchP2Tab('subsystems')" id="p2-tab-subsystems" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap">Subsystem Deep-Dive</button>
-                        <button type="button" onclick="switchP2Tab('graphs')" id="p2-tab-graphs" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap">Runtime &amp; Memory Graphs</button>
-                        <button type="button" onclick="switchP2Tab('tradeoffs')" id="p2-tab-tradeoffs" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap">Trade-Off Matrix</button>
+                    <!-- Project 2 Single-Line View Tabs -->
+                    <div class="flex flex-nowrap items-center gap-1.5 bg-slate-950/80 p-1.5 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar max-w-full shrink-0 self-start 2xl:self-center">
+                        <button type="button" onclick="switchP2Tab('flow')" id="p2-tab-flow" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 bg-emerald-400 text-slate-950 transition-all">Architecture Flow</button>
+                        <button type="button" onclick="switchP2Tab('subsystems')" id="p2-tab-subsystems" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all">Subsystem Deep-Dive</button>
+                        <button type="button" onclick="switchP2Tab('graphs')" id="p2-tab-graphs" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all">Runtime &amp; Memory Graphs</button>
+                        <button type="button" onclick="switchP2Tab('tradeoffs')" id="p2-tab-tradeoffs" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all">Trade-Off Matrix</button>
                     </div>
                 </div>
 
@@ -750,19 +761,32 @@
                                 </div>
                             </div>
 
-                            <!-- Interactive Multi-Route SVG Concurrency Bus with Animated Packets -->
-                            <div class="w-full overflow-hidden">
-                                <svg viewBox="0 0 800 56" class="w-full h-12" preserveAspectRatio="none">
-                                    <!-- Route A: Normal Burst (Core Factory -> NVMe Stream -> Polars) -->
-                                    <path id="p2-wire-burst" d="M 500 0 L 500 28 L 300 28 L 300 56" fill="none" stroke="#34d399" stroke-width="2.5" class="flow-line"/>
-                                    <!-- Route B: Throttle Isolation (Sentinel DLQ -> Cooled Retry -> Disk) -->
-                                    <path id="p2-wire-throttle" d="M 700 0 L 700 28 L 300 28 L 300 56" fill="none" stroke="#fbbf24" stroke-width="2.5" class="flow-line-dim"/>
-                                    <!-- Route C: Crash Recovery (ACID Ledger -> Resume Queue) -->
-                                    <path id="p2-wire-crash" d="M 100 56 L 100 28 L 300 28 L 300 0" fill="none" stroke="#38bdf8" stroke-width="2.5" class="flow-line-dim"/>
-                                    <!-- Animated Live Packets -->
-                                    <circle id="p2-pkt-1" cx="300" cy="28" r="4.5" fill="#34d399"/>
-                                    <circle id="p2-pkt-2" cx="500" cy="28" r="4.5" fill="#38bdf8"/>
-                                    <circle id="p2-pkt-3" cx="650" cy="28" r="4" fill="#fbbf24"/>
+                            <!-- Interactive Multi-Path SVG Concurrency & Resilience Bus -->
+                            <div class="w-full overflow-hidden rounded-xl bg-slate-950/60 border border-white/[0.06] px-2 py-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 font-mono text-[10px] text-slate-400">
+                                    <span id="p2-bus-label" class="text-emerald-300">ACTIVE BUS: 6-Core Sliding-Window Stream &rarr; NVMe &amp; Polars Arrow</span>
+                                    <span id="p2-bus-rate" class="text-sky-300">150 Concurrent Sockets &bull; 0ms Straggler Stall</span>
+                                </div>
+                                <svg id="p2-flow-svg" viewBox="0 0 800 68" class="w-full h-16" preserveAspectRatio="none">
+                                    <!-- Top feeders from Layer 1-4 -->
+                                    <line x1="100" y1="0" x2="100" y2="22" stroke="#34d399" stroke-width="2" class="flow-line"/>
+                                    <line x1="300" y1="0" x2="300" y2="22" stroke="#34d399" stroke-width="2" class="flow-line"/>
+                                    <line id="p2-wire-core" x1="500" y1="0" x2="500" y2="22" stroke="#34d399" stroke-width="2.5" class="flow-line-fast"/>
+                                    <line id="p2-wire-sentinel" x1="700" y1="0" x2="700" y2="22" stroke="#fbbf24" stroke-width="2.5" class="flow-line-dim"/>
+
+                                    <!-- Primary High-Throughput Bus (Burst Mode) -->
+                                    <path id="p2-wire-burst" d="M 100 22 L 500 22 L 500 44 L 300 44 L 300 68 M 500 44 L 700 44 L 700 68" fill="none" stroke="#34d399" stroke-width="2.5" class="flow-line-fast"/>
+
+                                    <!-- Throttle / DLQ Backoff Loop (Throttle Mode) -->
+                                    <path id="p2-wire-throttle" d="M 700 22 L 700 34 L 500 34 L 500 22 M 700 34 L 100 34 L 100 68" fill="none" stroke="#fbbf24" stroke-width="2.5" class="flow-line-dim"/>
+
+                                    <!-- Crash & ACID Checkpoint Recovery Bypass (Crash Mode) -->
+                                    <path id="p2-wire-crash" d="M 100 48 L 300 48 L 300 22 M 100 48 L 100 68" fill="none" stroke="#38bdf8" stroke-width="2.5" class="flow-line-dim"/>
+
+                                    <!-- Animated Traveling Data Packets -->
+                                    <circle id="p2-pkt-1" cx="100" cy="22" r="4.5" fill="#34d399"/>
+                                    <circle id="p2-pkt-2" cx="500" cy="44" r="4.5" fill="#38bdf8"/>
+                                    <circle id="p2-pkt-3" cx="700" cy="34" r="4" fill="#fbbf24" opacity="0.25"/>
                                 </svg>
                             </div>
 
@@ -990,7 +1014,7 @@
                 <div class="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-8 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="px-3 py-1 rounded-full font-mono text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30">May 2026 &ndash; Present</span>
-                        <span class="font-mono text-xs text-slate-400">Hyderabad, Telangana, India</span>
+                        <span class="font-mono text-xs text-slate-400">Hyderabad, India</span>
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Accenture</h3>
@@ -1007,7 +1031,7 @@
                 <div class="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-8 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="px-3 py-1 rounded-full font-mono text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Jul 2025 &ndash; May 2026</span>
-                        <span class="font-mono text-xs text-slate-400">Hyderabad, Telangana, India</span>
+                        <span class="font-mono text-xs text-slate-400">Hyderabad, India</span>
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Amazon</h3>
@@ -1024,7 +1048,7 @@
                 <div class="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-8 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="px-3 py-1 rounded-full font-mono text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">Jan 2025 &ndash; Apr 2025</span>
-                        <span class="font-mono text-xs text-slate-400">Hyderabad, Telangana, India</span>
+                        <span class="font-mono text-xs text-slate-400">Hyderabad, India</span>
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Bradsol</h3>
@@ -1039,7 +1063,7 @@
                 <div class="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-8 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="px-3 py-1 rounded-full font-mono text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">Graduated 2024 &bull; CGPA: 7.71 / 10</span>
-                        <span class="font-mono text-xs text-slate-400">Hyderabad, Telangana, India</span>
+                        <span class="font-mono text-xs text-slate-400">Hyderabad, India</span>
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-xl sm:text-2xl text-white">ACE Engineering College</h3>
@@ -1568,11 +1592,11 @@
                     if (t === tab) {
                         view.classList.remove('hidden');
                         if (t === 'subsystems' || t === 'graphs') view.classList.add('grid');
-                        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-400 text-slate-950 transition-all shrink-0 whitespace-nowrap';
+                        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 bg-sky-400 text-slate-950 transition-all';
                     } else {
                         view.classList.add('hidden');
                         view.classList.remove('grid');
-                        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap';
+                        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all';
                     }
                 });
             };
@@ -1659,14 +1683,73 @@
             let p2Mode = 'burst';
             let p2Timer = null;
 
-            window.selectP2Node = function (idx) {
-                p2CurrentNode = idx;
+            function applyP2VisualState() {
+                const wireCore = document.getElementById('p2-wire-core');
+                const wireSentinel = document.getElementById('p2-wire-sentinel');
+                const wireBurst = document.getElementById('p2-wire-burst');
+                const wireThrottle = document.getElementById('p2-wire-throttle');
+                const wireCrash = document.getElementById('p2-wire-crash');
+                const busLabel = document.getElementById('p2-bus-label');
+                const busRate = document.getElementById('p2-bus-rate');
+                const pkt3 = document.getElementById('p2-pkt-3');
+
                 for (let i = 0; i < 8; i++) {
                     const el = document.getElementById('p2-node-' + i);
                     if (!el) continue;
-                    el.classList.remove('arch-node-active-emerald');
-                    if (i === idx) el.classList.add('arch-node-active-emerald');
+                    el.classList.remove('arch-node-active-emerald', 'arch-node-active-amber', 'arch-node-active', 'arch-node-dim');
+                    if (i === p2CurrentNode) {
+                        if (p2Mode === 'throttle' && i === 3) {
+                            el.classList.add('arch-node-active-amber');
+                        } else if (p2Mode === 'crash' && i === 4) {
+                            el.classList.add('arch-node-active');
+                        } else {
+                            el.classList.add('arch-node-active-emerald');
+                        }
+                    }
                 }
+
+                if (p2Mode === 'burst') {
+                    if (wireCore) wireCore.setAttribute('class', 'flow-line-fast');
+                    if (wireSentinel) wireSentinel.setAttribute('class', 'flow-line-dim');
+                    if (wireBurst) wireBurst.setAttribute('class', 'flow-line-fast');
+                    if (wireThrottle) wireThrottle.setAttribute('class', 'flow-line-dim');
+                    if (wireCrash) wireCrash.setAttribute('class', 'flow-line-dim');
+                    if (pkt3) pkt3.setAttribute('opacity', '0.25');
+                    if (busLabel) {
+                        busLabel.textContent = 'ACTIVE BUS: 6-Core Sliding-Window Stream -> NVMe & Polars Arrow';
+                        busLabel.className = 'text-emerald-300';
+                    }
+                    if (busRate) busRate.textContent = '150 Concurrent Sockets • 0ms Straggler Stall';
+                } else if (p2Mode === 'throttle') {
+                    if (wireCore) wireCore.setAttribute('class', 'flow-line');
+                    if (wireSentinel) wireSentinel.setAttribute('class', 'flow-line-amber');
+                    if (wireBurst) wireBurst.setAttribute('class', 'flow-line-dim');
+                    if (wireThrottle) wireThrottle.setAttribute('class', 'flow-line-amber');
+                    if (wireCrash) wireCrash.setAttribute('class', 'flow-line-dim');
+                    if (pkt3) pkt3.setAttribute('opacity', '1');
+                    if (busLabel) {
+                        busLabel.textContent = 'SENTINEL ACTIVE: HTTP 429 Exponential Backoff -> DLQ Isolation Lane';
+                        busLabel.className = 'text-amber-300';
+                    }
+                    if (busRate) busRate.textContent = 'Throttled Nodes Quarantined • Healthy Cores Unblocked';
+                } else {
+                    if (wireCore) wireCore.setAttribute('class', 'flow-line-dim');
+                    if (wireSentinel) wireSentinel.setAttribute('class', 'flow-line-dim');
+                    if (wireBurst) wireBurst.setAttribute('class', 'flow-line-dim');
+                    if (wireThrottle) wireThrottle.setAttribute('class', 'flow-line-dim');
+                    if (wireCrash) wireCrash.setAttribute('class', 'flow-line-fast');
+                    if (pkt3) pkt3.setAttribute('opacity', '0.25');
+                    if (busLabel) {
+                        busLabel.textContent = 'RECOVERY BUS: Reading ACID Checkpoint Ledger -> Skipping Committed Stores';
+                        busLabel.className = 'text-sky-300';
+                    }
+                    if (busRate) busRate.textContent = 'Strict Idempotency • Zero Duplicate API Calls';
+                }
+            }
+
+            window.selectP2Node = function (idx) {
+                p2CurrentNode = idx;
+                applyP2VisualState();
                 const spec = p2Nodes[idx];
                 document.getElementById('p2-spec-badge').textContent = spec.badge;
                 document.getElementById('p2-spec-latency').textContent = spec.latency;
@@ -1686,20 +1769,13 @@
                 };
                 Object.keys(btns).forEach(function (k) {
                     if (!btns[k]) return;
-                    btns[k].className = k === mode
-                        ? 'px-3 py-1.5 rounded-xl font-mono text-xs font-semibold bg-emerald-400 text-slate-950 transition-all'
-                        : 'px-3 py-1.5 rounded-xl font-mono text-xs font-semibold bg-white/[0.06] text-slate-300 hover:text-white transition-all';
+                    if (k === mode) {
+                        const activeBg = mode === 'throttle' ? 'bg-amber-400' : (mode === 'crash' ? 'bg-sky-400' : 'bg-emerald-400');
+                        btns[k].className = 'px-3 py-1.5 rounded-xl font-mono text-xs font-semibold ' + activeBg + ' text-slate-950 transition-all';
+                    } else {
+                        btns[k].className = 'px-3 py-1.5 rounded-xl font-mono text-xs font-semibold bg-white/[0.06] text-slate-300 hover:text-white transition-all';
+                    }
                 });
-
-                const wireBurst = document.getElementById('p2-wire-burst');
-                const wireThrottle = document.getElementById('p2-wire-throttle');
-                const wireCrash = document.getElementById('p2-wire-crash');
-                if (wireBurst && wireThrottle && wireCrash) {
-                    wireBurst.setAttribute('class', mode === 'burst' ? 'flow-line' : 'flow-line-dim');
-                    wireThrottle.setAttribute('class', mode === 'throttle' ? 'flow-line' : 'flow-line-dim');
-                    wireCrash.setAttribute('class', mode === 'crash' ? 'flow-line' : 'flow-line-dim');
-                }
-
                 if (mode === 'burst') window.selectP2Node(2);
                 if (mode === 'throttle') window.selectP2Node(3);
                 if (mode === 'crash') window.selectP2Node(4);
@@ -1708,8 +1784,8 @@
             window.stepP2Flow = function () {
                 const sequences = {
                     burst: [0, 1, 2, 5, 6, 7],
-                    throttle: [0, 1, 2, 3, 5, 6, 7],
-                    crash: [4, 1, 2, 5, 6, 7]
+                    throttle: [0, 1, 2, 3, 4, 5, 6, 7],
+                    crash: [0, 4, 1, 2, 5, 6, 7]
                 };
                 const seq = sequences[p2Mode] || [0, 1, 2, 3, 4, 5, 6, 7];
                 const pos = seq.indexOf(p2CurrentNode);
@@ -1725,7 +1801,7 @@
                     if (btn) btn.innerHTML = '<span>&#9654; Auto-Trace Flow</span>';
                 } else {
                     window.stepP2Flow();
-                    p2Timer = setInterval(window.stepP2Flow, 1400);
+                    p2Timer = setInterval(window.stepP2Flow, 1300);
                     if (btn) btn.innerHTML = '<span>&#9724; Stop Trace</span>';
                 }
             };
@@ -1744,11 +1820,11 @@
                     if (t === tab) {
                         view.classList.remove('hidden');
                         if (t === 'subsystems' || t === 'graphs') view.classList.add('grid');
-                        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-400 text-slate-950 transition-all shrink-0 whitespace-nowrap';
+                        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 bg-emerald-400 text-slate-950 transition-all';
                     } else {
                         view.classList.add('hidden');
                         view.classList.remove('grid');
-                        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all shrink-0 whitespace-nowrap';
+                        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-slate-300 hover:text-white transition-all';
                     }
                 });
             };
@@ -1774,12 +1850,10 @@
             };
 
             // -----------------------------------------------------------------
-            // F. 120HZ GPU COMPOSITOR SCROLLING, ZOOM ADAPTATION & PACKET LOOP
+            // F. PASSIVE GPU SCROLL PROGRESS, REVEAL & REFRESH-RATE/ZOOM MESH
             // -----------------------------------------------------------------
             const progressBar = document.getElementById('scroll-progress-bar');
             let progressTicking = false;
-            let isScrolling = false;
-            let scrollIdleTimer = null;
 
             function updateScrollProgress() {
                 if (progressBar) {
@@ -1787,39 +1861,19 @@
                     const scrollTop = window.pageYOffset || doc.scrollTop || 0;
                     const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
                     const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
-                    progressBar.style.transform = 'translateZ(0) scale3d(' + ratio.toFixed(4) + ', 1, 1)';
+                    progressBar.style.transform = 'scale3d(' + ratio.toFixed(4) + ', 1, 1)';
                 }
                 progressTicking = false;
             }
 
             window.addEventListener('scroll', function () {
-                isScrolling = true;
-                clearTimeout(scrollIdleTimer);
-                scrollIdleTimer = setTimeout(function () {
-                    isScrolling = false;
-                }, 120);
-
                 if (!progressTicking) {
                     requestAnimationFrame(updateScrollProgress);
                     progressTicking = true;
                 }
             }, { passive: true });
 
-            // Smooth GPU-friendly anchor link scrolling without CSS scroll-behavior lag
-            document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-                anchor.addEventListener('click', function (e) {
-                    const targetId = this.getAttribute('href');
-                    if (!targetId || targetId === '#') return;
-                    const targetEl = document.querySelector(targetId);
-                    if (targetEl) {
-                        e.preventDefault();
-                        const topOffset = targetEl.getBoundingClientRect().top + window.pageYOffset - 84;
-                        window.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
-                    }
-                });
-            });
-
-            // IntersectionObserver with guaranteed fallback
+            // IntersectionObserver with guaranteed fallback for tall Google Sites iframes
             const revealEls = document.querySelectorAll('.embed-reveal');
             if ('IntersectionObserver' in window) {
                 const revealObserver = new IntersectionObserver(function (entries) {
@@ -1839,18 +1893,15 @@
                 revealEls.forEach(function (el) {
                     el.classList.add('is-visible');
                 });
-            }, 450);
+            }, 500);
 
-            // GPU-Promoted Background Telemetry Canvas + Animated P2 SVG Packets
+            // Delta-Time-Normalized Background Telemetry Particle & SVG Packet Loop (Refresh-Rate & Zoom Adaptive)
             const canvas = document.getElementById('bg-mesh-canvas');
             const pkt1 = document.getElementById('p2-pkt-1');
             const pkt2 = document.getElementById('p2-pkt-2');
             const pkt3 = document.getElementById('p2-pkt-3');
 
             if (canvas && canvas.getContext) {
-                canvas.style.willChange = 'transform';
-                canvas.style.transform = 'translateZ(0)';
-
                 const ctx = canvas.getContext('2d');
                 let width = 0;
                 let height = 0;
@@ -1859,57 +1910,65 @@
                 let packetPhase = 0;
 
                 function resizeCanvas() {
-                    const dpr = Math.min(1.25, window.devicePixelRatio || 1);
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
                     width = window.innerWidth;
                     height = window.innerHeight;
                     canvas.width = Math.floor(width * dpr);
                     canvas.height = Math.floor(height * dpr);
+                    canvas.style.width = width + 'px';
+                    canvas.style.height = height + 'px';
                     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-                    const count = Math.min(38, Math.max(16, Math.floor((width * height) / 44000)));
+                    const count = Math.min(46, Math.max(18, Math.floor((width * height) / 38000)));
                     nodes = [];
                     for (let i = 0; i < count; i++) {
                         nodes.push({
                             x: Math.random() * width,
                             y: Math.random() * height,
-                            vx: (Math.random() - 0.5) * 18,
-                            vy: (Math.random() - 0.5) * 18,
-                            r: Math.random() * 1.4 + 0.9
+                            vx: (Math.random() - 0.5) * 20,
+                            vy: (Math.random() - 0.5) * 20,
+                            r: Math.random() * 1.5 + 1
                         });
                     }
                 }
 
                 function updateP2Packets(dt) {
-                    packetPhase = (packetPhase + dt * 0.75) % 1;
-                    if (pkt1 && pkt2 && pkt3) {
-                        if (p2Mode === 'burst') {
-                            pkt1.setAttribute('cx', (500 - packetPhase * 200).toFixed(1));
-                            pkt1.setAttribute('cy', '28');
-                            pkt2.setAttribute('cx', (300 + packetPhase * 120).toFixed(1));
-                            pkt2.setAttribute('cy', '28');
-                            pkt3.setAttribute('opacity', '0.25');
-                        } else if (p2Mode === 'throttle') {
-                            pkt1.setAttribute('cx', (700 - packetPhase * 400).toFixed(1));
-                            pkt1.setAttribute('cy', '28');
-                            pkt3.setAttribute('opacity', '1');
-                            pkt3.setAttribute('cx', (700 - ((packetPhase + 0.5) % 1) * 400).toFixed(1));
-                        } else {
-                            pkt2.setAttribute('cx', (100 + packetPhase * 200).toFixed(1));
-                            pkt2.setAttribute('cy', '28');
-                            pkt3.setAttribute('opacity', '0.25');
-                        }
+                    packetPhase = (packetPhase + dt * (p2Mode === 'burst' ? 0.75 : 0.52)) % 1;
+                    if (!pkt1 || !pkt2 || !pkt3) return;
+
+                    if (p2Mode === 'burst') {
+                        pkt1.setAttribute('cx', (100 + packetPhase * 400).toFixed(1));
+                        pkt1.setAttribute('cy', '22');
+                        pkt1.setAttribute('fill', '#34d399');
+
+                        pkt2.setAttribute('cx', (300 + packetPhase * 400).toFixed(1));
+                        pkt2.setAttribute('cy', '44');
+                        pkt2.setAttribute('fill', '#38bdf8');
+                    } else if (p2Mode === 'throttle') {
+                        pkt1.setAttribute('cx', (500 + (1 - packetPhase) * 200).toFixed(1));
+                        pkt1.setAttribute('cy', '22');
+                        pkt1.setAttribute('fill', '#fbbf24');
+
+                        pkt2.setAttribute('cx', (700 - packetPhase * 600).toFixed(1));
+                        pkt2.setAttribute('cy', '34');
+                        pkt2.setAttribute('fill', '#fbbf24');
+
+                        pkt3.setAttribute('cx', '100');
+                        pkt3.setAttribute('cy', (34 + packetPhase * 34).toFixed(1));
+                    } else {
+                        pkt1.setAttribute('cx', (100 + packetPhase * 200).toFixed(1));
+                        pkt1.setAttribute('cy', '48');
+                        pkt1.setAttribute('fill', '#38bdf8');
+
+                        pkt2.setAttribute('cx', '300');
+                        pkt2.setAttribute('cy', (48 - packetPhase * 26).toFixed(1));
+                        pkt2.setAttribute('fill', '#38bdf8');
                     }
                 }
 
                 function drawMesh(now) {
                     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
                     lastFrameTime = now;
-
-                    // Yield 100% GPU compositor bandwidth during active 120Hz scrolling
-                    if (isScrolling) {
-                        requestAnimationFrame(drawMesh);
-                        return;
-                    }
 
                     updateP2Packets(dt);
 
@@ -1923,7 +1982,7 @@
 
                         ctx.beginPath();
                         ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-                        ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
                         ctx.fill();
 
                         for (let j = i + 1; j < nodes.length; j++) {
@@ -1931,11 +1990,11 @@
                             const dx = a.x - b.x;
                             const dy = a.y - b.y;
                             const dist = Math.sqrt(dx * dx + dy * dy);
-                            if (dist < 135) {
+                            if (dist < 145) {
                                 ctx.beginPath();
                                 ctx.moveTo(a.x, a.y);
                                 ctx.lineTo(b.x, b.y);
-                                ctx.strokeStyle = 'rgba(52, 211, 153, ' + (0.10 * (1 - dist / 135)).toFixed(3) + ')';
+                                ctx.strokeStyle = 'rgba(52, 211, 153, ' + (0.11 * (1 - dist / 145)).toFixed(3) + ')';
                                 ctx.lineWidth = 1;
                                 ctx.stroke();
                             }
@@ -1948,12 +2007,10 @@
                 if (window.visualViewport) {
                     window.visualViewport.addEventListener('resize', resizeCanvas, { passive: true });
                 }
-                window.addEventListener('load', function () {
-                    resizeCanvas();
-                    updateScrollProgress();
-                    lastFrameTime = performance.now();
-                    requestAnimationFrame(drawMesh);
-                });
+                resizeCanvas();
+                updateScrollProgress();
+                lastFrameTime = performance.now();
+                requestAnimationFrame(drawMesh);
             }
 
             // Initialize Live Hero Telemetry & Both Project Blueprints Immediately
